@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1e6fa8">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Agente de libros: Bioestadística, Estadística y Metodología de la investigación</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #172b3a;
+      background: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header {
+      padding: 38px 20px 30px;
+      color: white;
+      background: linear-gradient(120deg, #123f54, #1e6fa8);
+    }
+    .wrap { width: min(1050px, 100% - 32px); margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+    header p { margin: 0; color: #e3f2f2; }
+    main { padding: 24px 0 48px; }
+    form, .notice, .card {
+      background: white;
+      border: 1px solid #dce7e9;
+      border-radius: 12px;
+      box-shadow: 0 3px 14px #173a4a0b;
+    }
+    form { display: flex; gap: 10px; padding: 14px; }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid #bdcdd1;
+      border-radius: 8px;
+      font: inherit;
+    }
+    button, .link {
+      display: inline-block;
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 15px;
+      background: #1e6fa8;
+      color: white;
+      font: inherit;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .65; cursor: wait; }
+    .notice { margin: 16px 0; padding: 13px 15px; color: #435b65; }
+    .notice.error { border-color: #e7aaaa; color: #8c2525; }
+    .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .card { padding: 17px; }
+    .card h2 { margin: 0 0 6px; font-size: 1.12rem; line-height: 1.35; }
+    .authors, .meta { color: #526a73; font-size: .92rem; }
+    .meta { margin-top: 7px; }
+    .book-url { display: block; margin-top: 12px; color: #14515a; font-size: .84rem; overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+    .link.secondary { background: #e8f2f3; color: #14515a; }
+    .badge { display: inline-block; margin-top: 10px; padding: 4px 8px; border-radius: 99px; background: #e3f5e9; color: #17643b; font-size: .8rem; font-weight: 650; }
+    .badge.paid { background: #fff0d9; color: #805000; }
+    .badge.neutral { background: #eef1f3; color: #50636a; }
+    .empty { grid-column: 1 / -1; text-align: center; padding: 30px 16px; }
+    .small { font-size: .85rem; }
+    #more { display: block; margin: 18px auto 0; }
+    #more[hidden] { display: none; }
+    .portals { margin-top: 30px; }
+    .portals h2 { font-size: 1.35rem; }
+    .portals details { margin: 10px 0; padding: 12px 15px; background: white; border: 1px solid #dce7e9; border-radius: 10px; }
+    .portals summary { cursor: pointer; font-weight: 700; }
+    .portal-list { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+    .portal-link { display: inline-block; padding: 7px 10px; border-radius: 7px; color: #14515a; background: #e8f2f3; font-size: .9rem; text-decoration: none; }
+    .portal-link:hover { text-decoration: underline; }
+  
+    form { flex-direction: column; }
+    .row { display: flex; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #bdcdd1; border-radius: 99px; background: #fff; cursor: pointer; font-size: .92rem; }
+    .chip:has(input:checked) { background: #e8f2fb; border-color: #1e6fa8; font-weight: 650; }
+    .opts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: .92rem; color: #435b65; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .toolbar select, .toolbar input, #settings input, #settings select { padding: 9px 10px; border: 1px solid #bdcdd1; border-radius: 8px; font: inherit; background: #fff; }
+    .toolbar input { width: 96px; flex: none; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+    .grid2 label { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; }
+    details.notice summary, .more-topics summary { cursor: pointer; }
+    .more-topics summary { font-size: .9rem; color: #14515a; margin-bottom: 8px; }
+    #favs { margin: 16px 0; } #favs[hidden] { display: none; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; } .free-box { margin-top: 10px; font-size: .88rem; }
+    #themeBtn, #installBtn { float: right; margin: 0 0 8px 12px; background: #ffffff2b; border: 1px solid #ffffff80; color: #fff; }
+    #installBtn[hidden] { display: none; }
+    #themeBtn:hover, #installBtn:hover { background: #ffffff45; }
+    .card .cover { float: left; width: 74px; margin: 0 12px 8px 0; border-radius: 4px; box-shadow: 0 1px 5px #0004; background: #e8f2f3; }
+    .card .actions { clear: both; } .card::after { content: ""; display: block; clear: both; }
+    .card input, .card select, .card textarea { width: 100%; margin-top: 8px; padding: 8px; border: 1px solid #bdcdd1; border-radius: 8px; font: inherit; }
+    .tablewrap { grid-column: 1 / -1; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: .88rem; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid #dce7e9; text-align: left; vertical-align: top; }
+    td .link { padding: 4px 9px; margin-right: 4px; } .acc.free { color: #17643b; } .acc.paid { color: #805000; }
+    .hist { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; } .hist .link { padding: 5px 10px; font-size: .85rem; }
+    html[data-theme="dark"] { color-scheme: dark; background: #0e181d; color: #e1edf0; }
+    [data-theme="dark"] body { background: #0e181d; color: #e1edf0; }
+    [data-theme="dark"] form, [data-theme="dark"] .notice, [data-theme="dark"] .card, [data-theme="dark"] .portals details, [data-theme="dark"] table, [data-theme="dark"] .chip { background: #16252d; border-color: #2b414c; color: #e1edf0; }
+    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea { background: #1d2f38; color: #e1edf0; border-color: #34505c; }
+    [data-theme="dark"] .authors, [data-theme="dark"] .meta, [data-theme="dark"] .notice { color: #a9c0c7; }
+    [data-theme="dark"] .notice.error { color: #ff9d9d; border-color: #8c3a3a; }
+    [data-theme="dark"] .book-url, [data-theme="dark"] .more-topics summary { color: #8dc4f0; }
+    [data-theme="dark"] .link.secondary, [data-theme="dark"] .portal-link { background: #1e3f5a; color: #cce0f2; }
+    [data-theme="dark"] .chip:has(input:checked) { background: #183a57; border-color: #5aa7e8; }
+    [data-theme="dark"] .badge { background: #1d4a2f; color: #8fe0ae; } [data-theme="dark"] .badge.paid { background: #4a3814; color: #f2c879; } [data-theme="dark"] .badge.neutral { background: #2a3b43; color: #b5c8ce; }
+    [data-theme="dark"] th, [data-theme="dark"] td { border-color: #2b414c; } [data-theme="dark"] .acc.free { color: #8fe0ae; } [data-theme="dark"] .acc.paid { color: #f2c879; }
+    @media (max-width: 560px) { .row { flex-direction: column; } .row button { width: 100%; } }
+    body.app-lock header,
+    body.app-lock main { visibility: hidden; }
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(80, 180, 190, .22), transparent 30%),
+        radial-gradient(circle at 82% 82%, rgba(42, 105, 143, .24), transparent 34%),
+        linear-gradient(135deg, #102e43 0%, #123f54 48%, #1e6fa8 100%);
+    }
+    #loginOverlay[hidden] { display: none; }
+    .login-card {
+      width: min(430px, 100%);
+      padding: 38px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 22px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 24px 70px rgba(5, 31, 43, .38);
+      text-align: center;
+    }
+    .login-mark {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #123f54, #1e6fa8);
+      color: #fff;
+      font-size: 34px;
+      box-shadow: 0 12px 28px rgba(30,111,168,.24);
+    }
+    .login-card h2 { margin: 0 0 8px; color: #173d4d; font-size: 1.55rem; }
+    .login-card p { margin: 0 0 22px; color: #5b7078; line-height: 1.5; }
+    .login-card form { display: block; padding: 0; border: 0; box-shadow: none; background: transparent; }
+    .login-card input {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 13px 15px;
+      border: 1px solid #c3d2d6;
+      border-radius: 10px;
+      background: #fff;
+      color: #173d4d;
+      font: inherit;
+      outline: none;
+    }
+    .login-card input:focus { border-color: #1e6fa8; box-shadow: 0 0 0 4px rgba(30,111,168,.12); }
+    .login-card button {
+      width: 100%;
+      margin-top: 4px;
+      padding: 13px 16px;
+    }
+    #loginError { min-height: 20px; margin: 10px 0 0; color: #a63a3a; font-size: .9rem; }
+    #logoutBtn {
+      float: right;
+      margin: 0 0 8px 8px;
+      background: #ffffff2b;
+      border: 1px solid #ffffff80;
+      color: #fff;
+    }
+    html[data-theme="dark"] .login-card { background: rgba(20,37,46,.97); border-color: #eeeeee; }
+    html[data-theme="dark"] .login-card h2 { color: #e1edf0; }
+    html[data-theme="dark"] .login-card p { color: #a9c0c7; }
+    html[data-theme="dark"] .login-card input { background: #1d2f38; color: #e1edf0; border-color: #34505c; }
+  </style>
+</head>
+<body class="app-lock">
+  <div id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <h2 id="loginTitle">Acceso privado</h2>
+      <p>Introduzca la contraseña asignada para acceder al buscador de libros.</p>
+      <form id="loginForm">
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required>
+        <button id="loginSubmit" type="submit">Entrar</button>
+        <div id="loginError" role="alert"></div>
+      </form>
+    </div>
+  </div>
+  <header>
+    <div class="wrap">
+      <button id="logoutBtn" type="button">Salir</button>
+      <button id="installBtn" type="button" hidden>⬇ Instalar app</button>
+      <button id="themeBtn" type="button" aria-label="Cambiar entre tema claro y oscuro">🌙 Modo oscuro</button>
+      <h1>Agente de libros: Bioestadística, Estadística y Metodología</h1>
+      <p>Lanza búsquedas en español e inglés en 6 catálogos a la vez, quita duplicados y marca qué libros son gratis, de pago o sin confirmar.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <form id="search-form">
+      <div class="chips" id="chips"></div>
+      <details class="more-topics"><summary>Más temas</summary><div class="chips" id="chips2"></div></details>
+      <div class="row">
+        <input id="query" type="search" placeholder="Opcional: afina el tema (ej.: regresión logística, ensayos clínicos, muestreo)" aria-label="Afinar tema">
+        <button id="submit" type="submit">Buscar libros</button>
+      </div>
+    </form>
+    <form id="lookup-form"><div class="row">
+      <input id="lookup" type="search" placeholder="Buscar por ISBN o DOI (ej.: 9780321356680 o 10.1007/978-3-319-...)" aria-label="ISBN o DOI">
+      <button type="submit">Ficha y ediciones</button></div></form>
+    <details class="notice" id="settings"><summary><b>Ajustes:</b> biblioteca, estilo de cita y Unpaywall</summary>
+      <div class="grid2">
+        <label>Acceso de mi biblioteca (prefijo EZproxy o plantilla con {url} / {q})<input id="libUrl" placeholder="https://ezproxy.miuni.edu/login?url="></label>
+        <label>Estilo de cita<select id="citeStyle"><option value="apa">APA 7</option><option value="van">Vancouver</option></select></label>
+        <label style="flex-direction:row;align-items:center;gap:8px"><input id="covers" type="checkbox" checked> Mostrar portadas</label>
+        <label style="flex-direction:row;align-items:center;gap:8px"><input id="histOn" type="checkbox"> Guardar historial de búsquedas</label>
+        <label>Correo para Unpaywall (opcional)<input id="email" type="email" placeholder="tu@correo.edu"></label>
+      </div></details>
+    <details class="notice" id="histPanel"><summary><b>Historial y búsquedas guardadas</b></summary>
+      <div id="histBox"></div><div class="actions"><button type="button" id="saveSearch">Guardar la última búsqueda</button></div></details>
+    <div id="status" class="notice" role="status">Elige uno o varios temas y pulsa «Buscar libros». El agente consulta todas las fuentes y combina los resultados.</div>
+    <div class="toolbar" id="toolbar" aria-label="Filtros">
+      <select id="fLang" aria-label="Idioma"><option value="">Idioma: todos</option><option value="es">Español</option><option value="en">Inglés</option><option value="otro">Otro</option></select>
+      <select id="fSrc" aria-label="Fuente"><option value="">Fuente: todas</option></select>
+      <select id="fAcc" aria-label="Acceso"><option value="">Acceso: todos</option><option value="free">Gratis</option><option value="neutral">Sin confirmar</option><option value="paid">De pago</option></select>
+      <select id="fLvl" aria-label="Nivel"><option value="">Nivel: todos</option><option>Introductorio</option><option>Intermedio</option><option>Avanzado</option></select>
+      <input id="fY1" type="number" min="1800" max="2100" placeholder="Año desde" aria-label="Año desde">
+      <input id="fY2" type="number" min="1800" max="2100" placeholder="Año hasta" aria-label="Año hasta">
+      <select id="fSort" aria-label="Orden"><option value="access">Orden: gratis primero</option><option value="year">Más reciente</option><option value="title">Título A–Z</option></select>
+      <label class="small"><input id="fNew" type="checkbox"> Solo novedades</label>
+      <button id="viewBtn" type="button" class="secondary link">☰ Ver tabla</button>
+      <button id="favToggle" type="button" class="secondary link">★ Favoritos (0)</button>
+    </div>
+    <div class="toolbar"><span class="small" style="align-self:center">Exportar resultados:</span>
+      <button type="button" class="secondary link" data-exportres="csv">CSV</button><button type="button" class="secondary link" data-exportres="bib">BibTeX</button><button type="button" class="secondary link" data-exportres="ris">RIS</button></div>
+    <section id="favs" hidden aria-label="Favoritos">
+      <div class="actions"><button type="button" data-export="csv">Exportar CSV</button><button type="button" data-export="bib">Exportar BibTeX</button><button type="button" data-export="ris">Exportar RIS (Zotero/Mendeley)</button><button type="button" id="favClear" class="link secondary">Vaciar favoritos</button>
+        <button type="button" id="bkExport" class="link secondary">Respaldar (JSON)</button><label class="link secondary">Importar respaldo<input id="bkImport" type="file" accept="application/json" hidden></label></div>
+      <div class="toolbar"><select id="favStatusSel" aria-label="Estado"><option value="">Estado: todos</option><option value="porleer">📚 Por leer</option><option value="leyendo">📖 Leyendo</option><option value="leido">✅ Leído</option></select>
+        <select id="favListSel" aria-label="Lista"><option value="">Lista: todas</option></select></div><datalist id="listsData"></datalist>
+      <input id="favFilter" type="search" placeholder="Filtrar favoritos por título, etiqueta o nota" style="margin-top:10px;width:100%;padding:9px 10px;border:1px solid #bdcdd1;border-radius:8px;font:inherit">
+      <div id="favList" class="results" style="margin-top:12px"></div>
+    </section>
+    <div id="results" class="results" aria-live="polite"></div>
+    <button id="more" type="button" hidden>Cargar más resultados</button>
+    <section class="portals" aria-labelledby="portals-title">
+      <h2 id="portals-title">Más portales (búsqueda directa)</h2>
+      <p class="small">Estos enlaces abren la búsqueda de tu tema directamente en cada portal. En los de suscripción, inicia sesión con tu institución. Verifica siempre el acceso y la licencia.</p>
+      <div id="portal-groups"></div>
+    </section>
+    <p class="small">La búsqueda automática consulta Google Books, Open Library, Internet Archive, Crossref, OpenAlex y NCBI Bookshelf. Ningún catálogo reúne todas las copias de la web; los portales de abajo cubren el resto. Los precios y la disponibilidad pueden cambiar. No se buscan ni descargan copias no autorizadas.</p>
+  </main>
+  <script src="./auth.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    const form = $("#search-form"), queryInput = $("#query"), submitButton = $("#submit"),
+          moreButton = $("#more"), statusBox = $("#status"), resultsBox = $("#results"),
+          portalGroups = $("#portal-groups");
+
+    const TOPICS = {
+      "Bioestadística": ["bioestadística", "biostatistics"],
+      "Estadística": ["estadística", "statistics"],
+      "Metodología de la investigación": ["metodología de la investigación", "research methodology"],
+      "Epidemiología": ["epidemiología", "epidemiology"],
+      "Ensayos clínicos": ["ensayos clínicos", "clinical trials"],
+      "Estadística con R": ["estadística con R", "statistics with R"],
+      "SPSS": ["SPSS estadística", "SPSS statistics"],
+      "Stata": ["Stata estadística", "Stata statistics"],
+      "Python": ["estadística con Python", "statistics with Python"],
+      "Análisis de supervivencia": ["análisis de supervivencia", "survival analysis"],
+      "Metaanálisis": ["metaanálisis", "meta-analysis"],
+      "Muestreo": ["muestreo", "sampling methods"],
+      "Estadística bayesiana": ["estadística bayesiana", "Bayesian statistics"],
+      "Diseño de experimentos": ["diseño de experimentos", "design of experiments"],
+      "Redacción científica": ["redacción científica", "scientific writing"],
+      "Bioética de la investigación": ["bioética de la investigación", "research ethics"]
+    };
+    const DEFAULT_ON = ["Bioestadística", "Estadística", "Metodología de la investigación"];
+    Object.keys(TOPICS).forEach((t, n) => {
+      const l = document.createElement("label");
+      l.className = "chip";
+      l.innerHTML = '<input type="checkbox">';
+      const i = l.querySelector("input");
+      i.value = t; i.checked = DEFAULT_ON.includes(t);
+      l.append(t);
+      (n < 5 ? $("#chips") : $("#chips2")).append(l);
+    });
+
+    const RELEVANT = /estad[ií]st|statist|biostat|bioestad|metodolog|methodolog|investigaci|research|epidemiol|probabil|regress|regresi|clinical trial|ensayo|muestre|sampl|data analysis|an[aá]lisis de datos|experiment|inferen|bayes|survival|supervivencia|meta-?an[aá]l|bioinform|m[eé]todos?|methods|spss|stata|python|\bR\b|supervivencia|survival|bayes|muestr|sampl|redacci|writing|bio[eé]tic|ethic|dise[nñ]o/i;
+
+    const P = (group, name, domain, search) => ({ group, name, domain, search });
+    const G1 = "Gratuitos y acceso abierto", G2 = "Bibliotecas y repositorios", G3 = "Buscadores y directorios",
+          G4 = "Editoriales y plataformas (suscripción o institucional)", G5 = "Recursos en español", G6 = "Guías de metodología y reporte";
+    const portals = [
+      P(G1, "NCBI Bookshelf", "ncbi.nlm.nih.gov/books", "https://www.ncbi.nlm.nih.gov/books/?term={q}"),
+      P(G1, "DOAB", "directory.doabooks.org", "https://directory.doabooks.org/discover?query={q}"),
+      P(G1, "OAPEN Library", "library.oapen.org", "https://library.oapen.org/discover?query={q}"),
+      P(G1, "OpenStax", "openstax.org"),
+      P(G1, "Open Textbook Library", "open.umn.edu", "https://open.umn.edu/opentextbooks/search?q={q}"),
+      P(G1, "LibreTexts Estadística", "stats.libretexts.org"),
+      P(G1, "OpenIntro", "openintro.org"),
+      P(G1, "Bookdown", "bookdown.org"),
+      P(G1, "OER Commons", "oercommons.org", "https://oercommons.org/search?f.search={q}"),
+      P(G1, "MERLOT", "merlot.org"),
+      P(G1, "Wikibooks", "es.wikibooks.org", "https://es.wikibooks.org/w/index.php?search={q}"),
+      P(G1, "Project Gutenberg", "gutenberg.org", "https://www.gutenberg.org/ebooks/search/?query={q}"),
+      P(G1, "National Academies Press", "nap.nationalacademies.org", "https://nap.nationalacademies.org/search/?term={q}"),
+      P(G1, "PubMed Central", "pmc.ncbi.nlm.nih.gov", "https://pmc.ncbi.nlm.nih.gov/search/?term={q}"),
+      P(G1, "Europe PMC", "europepmc.org", "https://europepmc.org/search?query={q}"),
+      P(G1, "WHO IRIS", "iris.who.int", "https://iris.who.int/discover?query={q}"),
+      P(G1, "PAHO / OPS IRIS", "iris.paho.org", "https://iris.paho.org/discover?query={q}"),
+      P(G1, "CDC Stacks", "stacks.cdc.gov"),
+      P(G1, "Wellcome Collection", "wellcomecollection.org", "https://wellcomecollection.org/search/works?query={q}"),
+      P(G1, "OpenEdition Books", "books.openedition.org"),
+      P(G1, "Springer Nature (libros)", "link.springer.com", "https://link.springer.com/search?new-search=true&query={q}&content-type=book"),
+      P(G1, "Cambridge Open Access", "cambridge.org"),
+      P(G1, "Oxford Open Access", "academic.oup.com"),
+      P(G1, "Karger Open Access", "karger.com"),
+      P(G2, "Internet Archive", "archive.org", "https://archive.org/search?query={q}"),
+      P(G2, "Open Library", "openlibrary.org", "https://openlibrary.org/search?q={q}"),
+      P(G2, "HathiTrust", "hathitrust.org", "https://babel.hathitrust.org/cgi/ls?q1={q}"),
+      P(G2, "WorldCat", "search.worldcat.org", "https://search.worldcat.org/search?q={q}"),
+      P(G2, "Library of Congress", "loc.gov", "https://www.loc.gov/books/?q={q}"),
+      P(G3, "Google Books", "books.google.com", "https://www.google.com/search?tbm=bks&q={q}"),
+      P(G3, "Google Scholar", "scholar.google.com", "https://scholar.google.com/scholar?q={q}"),
+      P(G3, "BASE", "base-search.net", "https://www.base-search.net/Search/Results?lookfor={q}"),
+      P(G3, "CORE", "core.ac.uk", "https://core.ac.uk/search?q={q}"),
+      P(G3, "The Lens", "lens.org", "https://www.lens.org/lens/search/scholar/list?q={q}"),
+      P(G3, "Semantic Scholar", "semanticscholar.org", "https://www.semanticscholar.org/search?q={q}"),
+      P(G4, "AccessMedicine", "mhmedical.com"),
+      P(G4, "ClinicalKey", "clinicalkey.com"),
+      P(G4, "LWW Health Library", "meded.lwwhealthlibrary.com"),
+      P(G4, "Books@Ovid", "ovidsp.ovid.com"),
+      P(G4, "STAT!Ref", "statref.com"),
+      P(G4, "Ebook Central", "ebookcentral.proquest.com"),
+      P(G4, "ScienceDirect (libros)", "sciencedirect.com"),
+      P(G4, "Wiley Online Library", "onlinelibrary.wiley.com", "https://onlinelibrary.wiley.com/action/doSearch?AllField={q}&ContentType=book"),
+      P(G4, "SAGE Research Methods", "methods.sagepub.com"),
+      P(G4, "Taylor & Francis eBooks", "taylorfrancis.com"),
+      P(G4, "JSTOR", "jstor.org", "https://www.jstor.org/action/doBasicSearch?Query={q}"),
+      P(G5, "BVS / BIREME", "pesquisa.bvsalud.org", "https://pesquisa.bvsalud.org/portal/?q={q}"),
+      P(G5, "SciELO Libros", "books.scielo.org"),
+      P(G5, "Dialnet", "dialnet.unirioja.es"),
+      P(G5, "Redalyc", "redalyc.org"),
+      P(G5, "CLACSO", "biblioteca-repositorio.clacso.edu.ar", "https://biblioteca-repositorio.clacso.edu.ar/discover?query={q}"),
+      P(G5, "Libros UNAM", "libros.unam.mx"),
+      P(G5, "Repositorio UNAM", "repositorio.unam.mx"),
+      P(G5, "Campus Virtual de Salud Pública", "campusvirtualsp.org"),
+      P(G6, "EQUATOR Network", "equator-network.org"),
+      P(G6, "Cochrane Handbook", "training.cochrane.org/handbook")
+    ];
+
+    function renderPortals(q) {
+      const groups = new Map();
+      portals.forEach(p => { if (!groups.has(p.group)) groups.set(p.group, []); groups.get(p.group).push(p); });
+      portalGroups.replaceChildren();
+      groups.forEach((items, label) => {
+        const d = document.createElement("details");
+        const s = document.createElement("summary");
+        s.textContent = `${label} (${items.length})`;
+        const list = document.createElement("div");
+        list.className = "portal-list";
+        items.forEach(p => {
+          const a = document.createElement("a");
+          const h = p.search ? p.search.replace("{q}", encodeURIComponent(q)) : `https://${p.domain}`;
+          a.href = p.group === G4 ? viaLibrary(h, q) : h;
+          a.target = "_blank"; a.rel = "noopener noreferrer"; a.className = "portal-link";
+          a.textContent = p.name;
+          list.append(a);
+        });
+        d.append(s, list);
+        portalGroups.append(d);
+      });
+    }
+
+    const txt = v => typeof v === "string" ? v : "";
+    const arr = v => Array.isArray(v) ? v : v ? [v] : [];
+    const qs = o => new URLSearchParams(o).toString();
+    async function getJson(url) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    }
+
+    async function searchGoogle(q, off = 0) {
+      const d = await getJson("https://www.googleapis.com/books/v1/volumes?" + qs({ q, maxResults: 40, startIndex: off, printType: "books" }));
+      const books = (d.items || []).map(({ id, volumeInfo: v = {}, accessInfo: a = {}, saleInfo: s = {} }) => {
+        const full = a.viewability === "ALL_PAGES";
+        const free = s.saleability === "FREE" || full;
+        const paid = s.saleability === "FOR_SALE" || s.saleability === "FOR_PREORDER";
+        const price = s.listPrice?.amount ? `${s.listPrice.amount} ${txt(s.listPrice.currencyCode)}` : "";
+        return {
+          title: txt(v.title), authors: arr(v.authors), year: txt(v.publishedDate).slice(0, 4), publisher: txt(v.publisher),
+          categories: arr(v.categories), langRaw: v.language, desc: txt(v.description).slice(0, 800), cover: txt(v.imageLinks?.thumbnail).replace(/^http:/, "https:"), source: "Google Books",
+          isbn: (arr(v.industryIdentifiers).find(i => /13/.test(i.type)) || arr(v.industryIdentifiers)[0] || {}).identifier || "",
+          access: free ? (full ? "Gratis — texto completo" : "Gratis — acceso en Google Books")
+            : paid ? `De pago${price ? " — " + price : " — consulta el precio"}`
+            : a.viewability === "PARTIAL" ? "Vista previa gratis; libro completo no confirmado" : "Precio/acceso no especificado",
+          accessType: free ? "free" : paid ? "paid" : "neutral",
+          url: txt(v.infoLink) || `https://books.google.com/books?id=${encodeURIComponent(id)}`,
+          purchaseUrl: paid ? txt(s.buyLink) : "",
+          downloadUrl: free && a.pdf?.isAvailable ? txt(a.pdf.downloadLink) : ""
+        };
+      });
+      return { books, total: d.totalItems || 0, next: off + (d.items || []).length };
+    }
+
+    async function searchOpenLibrary(q, off = 0) {
+      const d = await getJson("https://openlibrary.org/search.json?" + qs({ q, limit: 100, offset: off, fields: "key,title,author_name,first_publish_year,publisher,subject,ebook_access,edition_count,language,cover_i" }));
+      const books = (d.docs || []).map(b => {
+        const e = txt(b.ebook_access), ok = e === "public" || e === "borrowable";
+        return {
+          title: txt(b.title), authors: arr(b.author_name), year: b.first_publish_year ? String(b.first_publish_year) : "",
+          publisher: arr(b.publisher)[0] || "", categories: arr(b.subject), langRaw: arr(b.language), cover: b.cover_i ? `https://covers.openlibrary.org/b/id/${b.cover_i}-M.jpg` : "", source: "Open Library",
+          access: e === "public" ? "Gratis — libro digital público" : e === "borrowable" ? "Préstamo digital gratis, sujeto a disponibilidad" : "Precio/acceso no indicado; consultar ficha",
+          accessType: ok ? "free" : "neutral",
+          url: b.key ? `https://openlibrary.org${b.key}` : "https://openlibrary.org/",
+          editionUrl: b.key && b.edition_count > 1 ? `https://openlibrary.org${b.key}/editions` : ""
+        };
+      });
+      return { books, total: d.num_found || 0, next: off + (d.docs || []).length };
+    }
+
+    async function searchArchive(q, off = 0) {
+      const rows = 50;
+      const d = await getJson("https://archive.org/advancedsearch.php?" + qs({ q: `title:(${q}) AND mediatype:texts`, rows, page: Math.floor(off / rows) + 1, output: "json" }) +
+        "&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&fl[]=publisher&fl[]=subject&fl[]=language&fl[]=description");
+      const docs = d.response?.docs || [];
+      const books = docs.map(b => ({
+        title: txt(b.title), authors: arr(b.creator), year: String(b.year || ""), publisher: arr(b.publisher)[0] || "",
+        categories: arr(b.subject), langRaw: arr(b.language), desc: arr(b.description).join(" ").replace(/<[^>]+>/g, " ").slice(0, 800), cover: `https://archive.org/services/img/${encodeURIComponent(b.identifier)}`, source: "Internet Archive",
+        access: "Archivo digital — lectura o préstamo; verifica la licencia", accessType: "neutral",
+        url: `https://archive.org/details/${encodeURIComponent(b.identifier)}`
+      }));
+      return { books, total: d.response?.numFound || 0, next: off + docs.length };
+    }
+
+    async function searchCrossref(q, off = 0) {
+      const d = await getJson("https://api.crossref.org/works?" + qs({ "query.bibliographic": q, filter: "type:book,type:monograph,type:edited-book", rows: 50, offset: off, select: "DOI,title,author,issued,publisher,URL,subject,license,ISBN,abstract" }));
+      const items = d.message?.items || [];
+      const books = items.map(b => {
+        const open = arr(b.license).some(l => /creativecommons/i.test(l.URL || ""));
+        return {
+          title: arr(b.title)[0] || "", authors: arr(b.author).map(a => [a.given, a.family].filter(Boolean).join(" ") || a.name || ""),
+          year: String(b.issued?.["date-parts"]?.[0]?.[0] || ""), publisher: txt(b.publisher), categories: arr(b.subject), doi: txt(b.DOI), isbn: arr(b.ISBN)[0] || "", desc: txt(b.abstract).replace(/<[^>]+>/g, " ").slice(0, 800), source: "Crossref",
+          access: open ? "Licencia abierta (Creative Commons) — ver ficha" : "Ficha del editor; acceso no confirmado", accessType: open ? "free" : "neutral",
+          url: txt(b.URL) || (b.DOI ? `https://doi.org/${b.DOI}` : "")
+        };
+      }).filter(b => b.url);
+      return { books, total: d.message?.["total-results"] || 0, next: off + items.length };
+    }
+
+    async function searchOpenAlex(q, off = 0) {
+      const d = await getJson("https://api.openalex.org/works?" + qs({ search: q, filter: "type:book", "per-page": 50, page: Math.floor(off / 50) + 1 }));
+      const items = d.results || [];
+      const books = items.map(w => {
+        const oa = w.open_access?.is_oa, oaUrl = txt(w.open_access?.oa_url);
+        return {
+          title: txt(w.display_name), authors: arr(w.authorships).map(a => a.author?.display_name).filter(Boolean),
+          year: String(w.publication_year || ""), publisher: txt(w.primary_location?.source?.host_organization_name),
+          categories: arr(w.topics).map(t => t.display_name), langRaw: w.language, doi: txt(w.doi).replace("https://doi.org/", ""), source: "OpenAlex",
+          access: oa ? "Gratis — acceso abierto" : "Acceso no confirmado; consultar ficha", accessType: oa ? "free" : "neutral",
+          url: oaUrl || txt(w.doi) || txt(w.id), downloadUrl: /\.pdf($|\?)/i.test(oaUrl) ? oaUrl : ""
+        };
+      }).filter(b => b.url);
+      return { books, total: d.meta?.count || 0, next: off + items.length };
+    }
+
+    async function searchBookshelf(q, off = 0) {
+      const base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+      const s = await getJson(base + "esearch.fcgi?" + qs({ db: "books", term: q, retmax: 50, retstart: off, retmode: "json" }));
+      const ids = s.esearchresult?.idlist || [], total = +(s.esearchresult?.count || 0);
+      if (!ids.length) return { books: [], total, next: off };
+      const d = await getJson(base + "esummary.fcgi?" + qs({ db: "books", id: ids.join(","), retmode: "json" }));
+      const books = ids.map(id => d.result?.[id]).filter(Boolean).map(b => {
+        const title = txt(b.title) || txt(b.booktitle);
+        const acc = txt(b.accessionid) || txt(b.rid);
+        return {
+          title, authors: arr(b.authors).map(a => typeof a === "string" ? a : a?.name).filter(Boolean),
+          year: txt(b.pubdate || b.date).slice(0, 4), publisher: txt(b.publishername || b.publisher), categories: [], source: "NCBI Bookshelf",
+          access: "Gratis — lectura en NCBI Bookshelf (verifica la licencia)", accessType: "free",
+          url: acc ? `https://www.ncbi.nlm.nih.gov/books/${encodeURIComponent(acc)}/` : `https://www.ncbi.nlm.nih.gov/books/?term=${encodeURIComponent(title)}`
+        };
+      });
+      return { books, total, next: off + ids.length };
+    }
+
+    const sources = [
+      { name: "Google Books", search: searchGoogle }, { name: "Open Library", search: searchOpenLibrary },
+      { name: "Internet Archive", search: searchArchive }, { name: "Crossref", search: searchCrossref },
+      { name: "OpenAlex", search: searchOpenAlex }, { name: "NCBI Bookshelf", search: searchBookshelf }
+    ];
+
+    $("#covers").checked = (() => { try { return JSON.parse(localStorage.getItem("covers")) !== false; } catch { return true; } })();
+    $("#covers").addEventListener("change", e => { try { localStorage.setItem("covers", JSON.stringify(e.target.checked)); } catch {} if (allBooks.length) renderAll(); renderFavs(); });
+    const store = {
+      get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+    const libUrl = $("#libUrl"), citeStyle = $("#citeStyle"), emailBox = $("#email");
+    libUrl.value = store.get("libUrl", ""); citeStyle.value = store.get("citeStyle", "apa"); emailBox.value = store.get("email", "");
+    let lastPortalQ = "bioestadística";
+    [["libUrl", libUrl], ["citeStyle", citeStyle], ["email", emailBox]].forEach(([k, el]) =>
+      el.addEventListener("change", () => { store.set(k, el.value.trim()); if (k === "libUrl") renderPortals(lastPortalQ); }));
+
+    function viaLibrary(url, title = "") {
+      const b = String(store.get("libUrl", "") || "").trim();
+      if (!b) return url;
+      if (b.includes("{")) return b.replace("{url}", encodeURIComponent(url)).replace("{q}", encodeURIComponent(title));
+      return b + url;
+    }
+
+    let allBooks = [], seen = new Map(), tasks = [], errors = new Map(), favs = store.get("favBooks", []).map(fixFav);
+    const STATUS = { porleer: "📚 Por leer", leyendo: "📖 Leyendo", leido: "✅ Leído" }, MAX_SHOWN = 600, rank = { free: 0, neutral: 1, paid: 2 };
+    const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const bkey = b => norm(b.title);
+    function fixFav(b) { b.sources = b.sources || [b.source]; b.links = b.links || [{ source: b.source, url: b.url, access: b.access, accessType: b.accessType }]; return b; }
+
+    const ES = /\b(de|la|el|los|las|del|para|con|una|y|en|por|estad[ií]stica|bioestad[ií]stica|investigaci[oó]n|metodolog[ií]a|introducci[oó]n|manual|salud)\b/gi;
+    const EN = /\b(the|of|and|for|to|with|an|introduction|statistics|research|methods|analysis|using)\b/gi;
+    function normLang(v) {
+      const a = arr(v).map(x => String(x).toLowerCase());
+      const es = a.some(x => /^(es|spa|span|espa)/.test(x)), en = a.some(x => /^(en|eng|engl)/.test(x));
+      return es && !en ? "es" : en && !es ? "en" : "";
+    }
+    function guessLang(t) {
+      const e = (t.match(ES) || []).length, n = (t.match(EN) || []).length;
+      return e > n ? "es" : n > e ? "en" : "otro";
+    }
+    const INTRO = /introduc|fundament|b[aá]sic|basics|primer|essential|elemental|elementar|beginner|principios|first course|primer curso|made easy|f[aá]cil|sin conocimientos|no prior|no previous|undergraduate|pregrado|estudiantes|students/g;
+    const ADV = /advanced|avanzad|theory|teor[ií]a|mathematical|matem[aá]tic|asymptotic|stochastic|estoc[aá]stic|nonparametric|multivariate|multivariante|mixed model|handbook|measure|\bgraduate|posgrado|doctoral|rigorous|riguros|researchers|investigadores|monograph/g;
+    function level(b) {
+      const t = [b.title, ...(b.categories || []), b.desc || ""].join(" ").toLowerCase();
+      const n = (t.match(INTRO) || []).length - (t.match(ADV) || []).length;
+      return n > 0 ? "Introductorio" : n < 0 ? "Avanzado" : "Intermedio";
+    }
+    const better = (a, b) => rank[a.accessType] < rank[b.accessType];
+    function addBooks(list, raw) {
+      list.forEach(b => {
+        if (!b.title || !b.url) return;
+        if (!raw && !RELEVANT.test([b.title, ...(b.categories || [])].join(" "))) return;
+        const k = raw ? b.url : norm(b.title);
+        b.sources = [b.source];
+        b.links = [{ source: b.source, url: b.url, access: b.access, accessType: b.accessType }];
+        const old = seen.get(k);
+        if (old) return mergeBook(old, b);
+        b.lang = normLang(b.langRaw) || guessLang(b.title + " " + (b.desc || ""));
+        b.level = level(b);
+        seen.set(k, b);
+        allBooks.push(b);
+      });
+    }
+    function mergeBook(o, b) {
+      if (!o.sources.includes(b.source)) { o.sources.push(b.source); o.links.push(...b.links); }
+      if (better(b, o)) { o.access = b.access; o.accessType = b.accessType; o.url = b.url; }
+      ["cover", "year", "publisher", "doi", "isbn", "downloadUrl", "purchaseUrl", "editionUrl"].forEach(f => { if (!o[f] && b[f]) o[f] = b[f]; });
+      if ((b.authors || []).length > (o.authors || []).length) o.authors = b.authors;
+      if (b.exact) o.exact = true;
+      if ((b.desc || "").length > (o.desc || "").length) { o.desc = b.desc; o.level = level(o); }
+      if (b.langRaw && !normLang(o.langRaw)) { o.langRaw = b.langRaw; o.lang = normLang(b.langRaw) || o.lang; }
+      o.categories = [...new Set([...(o.categories || []), ...(b.categories || [])])].slice(0, 30);
+    }
+
+    // ---------- citas ----------
+    function parseName(n) {
+      n = String(n).trim();
+      if (n.includes(",")) { const [f, g] = n.split(",").map(s => s.trim()); return { f, g: g || "" }; }
+      const p = n.split(/\s+/), f = p.pop();
+      return { f, g: p.join(" ") };
+    }
+    const initials = (g, dots) => g.split(/[\s.-]+/).filter(Boolean).map(w => w[0].toUpperCase() + (dots ? "." : "")).join(dots ? " " : "");
+    function citation(b, style) {
+      const au = (b.authors || []).map(parseName);
+      if (style === "van") {
+        const l = au.slice(0, 6).map(a => `${a.f} ${initials(a.g, false)}`.trim()).join(", ") + (au.length > 6 ? ", et al" : "");
+        return `${l ? l + ". " : ""}${b.title}. ${b.publisher ? b.publisher + "; " : ""}${b.year || ""}.${b.doi ? " doi: " + b.doi + "." : ""}${b.url ? " Disponible en: " + b.url : ""}`.replace(/\s+/g, " ").trim();
+      }
+      const f = au.slice(0, 20).map(a => `${a.f}, ${initials(a.g, true)}`.replace(/, $/, ""));
+      const l = f.length > 1 ? f.slice(0, -1).join(", ") + `, ${b.lang === "es" ? "y" : "&"} ` + f.at(-1) : f[0] || "";
+      return `${l ? l + " " : ""}(${b.year || "s. f."}). ${b.title}. ${b.publisher ? b.publisher + ". " : ""}${b.doi ? "https://doi.org/" + b.doi : b.url || ""}`.replace(/\s+/g, " ").trim();
+    }
+    async function copyText(t) {
+      try { await navigator.clipboard.writeText(t); }
+      catch { const x = document.createElement("textarea"); x.value = t; document.body.append(x); x.select(); document.execCommand("copy"); x.remove(); }
+    }
+
+    // ---------- exportar favoritos ----------
+    function download(name, text, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    const exporters = {
+      csv: L => "\ufeff" + [["Título", "Autores", "Año", "Editorial", "Fuente", "Acceso", "URL", "DOI", "ISBN", "Etiquetas", "Notas", "Nivel", "Idioma", "Estado", "Listas"],
+        ...L.map(b => [b.title, (b.authors || []).join("; "), b.year, b.publisher, (b.sources || [b.source]).join("; "), b.access, b.url, b.doi, b.isbn, (b.tags || []).join("; "), b.note, b.level, b.lang, STATUS[b.status] || "", (b.lists || []).join("; ")])]
+        .map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\r\n"),
+      bib: L => L.map((b, i) => {
+        const au = (b.authors || []).map(parseName), e = s => String(s || "").replace(/([&%_#])/g, "\\$1");
+        const k = ((au[0]?.f || "libro") + (b.year || "")).normalize("NFD").replace(/[^A-Za-z0-9]/g, "") + "_" + (i + 1);
+        return `@book{${k},\n  author = {${au.map(a => `${e(a.f)}, ${e(a.g)}`).join(" and ")}},\n  title = {{${e(b.title)}}},\n  year = {${b.year || ""}},\n  publisher = {${e(b.publisher)}},\n  url = {${b.url || ""}},\n  doi = {${b.doi || ""}},\n  isbn = {${b.isbn || ""}},\n  keywords = {${e([...(b.tags || []), ...(b.lists || [])].join(", "))}},\n  note = {${e(b.note)}}\n}`;
+      }).join("\n\n"),
+      ris: L => L.map(b => ["TY  - BOOK", ...(b.authors || []).map(a => { const p = parseName(a); return `AU  - ${p.f}, ${p.g}`; }),
+        `TI  - ${b.title}`, `PY  - ${b.year || ""}`, `PB  - ${b.publisher || ""}`, `UR  - ${b.url || ""}`, `DO  - ${b.doi || ""}`, `SN  - ${b.isbn || ""}`, ...[...(b.tags || []), ...(b.lists || [])].map(t => `KW  - ${t}`), `N1  - ${[b.status && "Estado: " + STATUS[b.status], b.note].filter(Boolean).join(" · ")}`, "ER  - "].join("\r\n")).join("\r\n")
+    };
+    const exportTypes = { csv: ["favoritos.csv", "text/csv"], bib: ["favoritos.bib", "text/plain"], ris: ["favoritos.ris", "application/x-research-info-systems"] };
+    document.querySelectorAll("[data-export]").forEach(btn => btn.addEventListener("click", () => {
+      if (!favs.length) return setStatus("Aún no tienes favoritos para exportar.", true);
+      const t = btn.dataset.export;
+      download(exportTypes[t][0], exporters[t](favs), exportTypes[t][1] + ";charset=utf-8");
+    }));
+    document.querySelectorAll("[data-exportres]").forEach(btn => btn.addEventListener("click", () => {
+      if (!lastList.length) return setStatus("No hay resultados para exportar.", true);
+      const t = btn.dataset.exportres;
+      download(exportTypes[t][0].replace("favoritos", "resultados"), exporters[t](lastList), exportTypes[t][1] + ";charset=utf-8");
+    }));
+    $("#favToggle").addEventListener("click", () => { $("#favs").hidden = !$("#favs").hidden; });
+    $("#favClear").addEventListener("click", () => { favs = []; store.set("favBooks", favs); renderFavs(); renderAll(); });
+
+    function toggleFav(b, btn, inFav) {
+      const k = bkey(b), i = favs.findIndex(f => bkey(f) === k);
+      if (i >= 0) favs.splice(i, 1); else favs.push(b);
+      store.set("favBooks", favs);
+      if (inFav) { renderFavs(); renderAll(); } else { btn.textContent = btn.dataset.short ? (i >= 0 ? "☆" : "★") : (i >= 0 ? "☆ Guardar" : "★ Guardado"); renderFavs(); }
+    }
+    function refreshLists() {
+      const all = [...new Set(favs.flatMap(b => b.lists || []))].sort(), sel = $("#favListSel"), cur = sel.value;
+      sel.replaceChildren(new Option("Lista: todas", ""), ...all.map(l => new Option(`${l} (${favs.filter(b => (b.lists || []).includes(l)).length})`, l)));
+      sel.value = all.includes(cur) ? cur : "";
+      $("#listsData").replaceChildren(...all.map(l => new Option(l, l)));
+    }
+    function renderFavs() {
+      refreshLists();
+      $("#favToggle").textContent = `★ Favoritos (${favs.length})`;
+      const f = document.createDocumentFragment();
+      const q = norm($("#favFilter").value);
+      favs.filter(b => (!$("#favStatusSel").value || b.status === $("#favStatusSel").value) && (!$("#favListSel").value || (b.lists || []).includes($("#favListSel").value)) && (!q || norm([b.title, (b.tags || []).join(" "), b.note || "", (b.lists || []).join(" ")].join(" ")).includes(q))).forEach(b => addCard(b, f, true));
+      $("#favList").replaceChildren(f);
+    }
+
+    // ---------- versión gratuita legal ----------
+    const same = (a, b) => { a = norm(a || ""); b = norm(b || ""); const n = Math.min(a.length, b.length, 24); return n >= 8 && a.slice(0, n) === b.slice(0, n); };
+    async function findFree(b, box, btn) {
+      btn.disabled = true; box.textContent = "Buscando versión gratuita legal…";
+      const found = [], add = (n, u) => u && found.push([n, u]);
+      const jobs = [
+        async () => { const d = await getJson("https://api.openalex.org/works?" + qs({ search: b.title, filter: "type:book,open_access.is_oa:true", "per-page": 5 })); (d.results || []).filter(w => same(w.display_name, b.title)).forEach(w => add("OpenAlex (acceso abierto)", w.open_access?.oa_url)); },
+        async () => { const d = await getJson("https://openlibrary.org/search.json?" + qs({ title: b.title, has_fulltext: "true", limit: 5, fields: "key,title,ebook_access" })); (d.docs || []).filter(x => x.ebook_access === "public" && same(x.title, b.title)).forEach(x => add("Open Library (libre)", "https://openlibrary.org" + x.key)); },
+        async () => { const d = await getJson("https://www.googleapis.com/books/v1/volumes?" + qs({ q: `intitle:"${b.title}"`, filter: "free-ebooks", maxResults: 5 })); (d.items || []).filter(x => same(x.volumeInfo?.title, b.title)).forEach(x => add("Google Books (gratis)", x.volumeInfo.infoLink)); },
+        async () => { if (!b.doi) return; const w = await getJson("https://api.openalex.org/works/doi:" + b.doi); if (w.open_access?.is_oa) add("OpenAlex (por DOI)", w.open_access.oa_url); },
+        async () => { if (!b.doi || !emailBox.value.trim()) return; const d = await getJson(`https://api.unpaywall.org/v2/${encodeURIComponent(b.doi)}?email=${encodeURIComponent(emailBox.value.trim())}`); add("Unpaywall", d.best_oa_location?.url_for_pdf || d.best_oa_location?.url); }
+      ];
+      await Promise.allSettled(jobs.map(j => j()));
+      const uniq = [...new Map(found.map(f => [f[1], f])).values()];
+      box.replaceChildren();
+      if (!uniq.length) {
+        box.append("No se halló una copia gratuita legal. Prueba en: ");
+        [["DOAB", "https://directory.doabooks.org/discover?query="], ["OAPEN", "https://library.oapen.org/discover?query="]].forEach(([n, u]) => box.append(link(u + encodeURIComponent(b.title), n), " "));
+      } else {
+        box.append("Copias gratuitas legales: ");
+        uniq.forEach(([n, u]) => box.append(link(u, n, true), " "));
+      }
+      btn.disabled = false;
+    }
+
+    // ---------- tarjetas ----------
+    function link(url, label, primary) {
+      const a = document.createElement("a");
+      a.className = "link" + (primary ? "" : " secondary");
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = label;
+      return a;
+    }
+    const mk = (label, fn) => { const x = document.createElement("button"); x.type = "button"; x.className = "link secondary"; x.textContent = label; x.addEventListener("click", () => fn(x)); return x; };
+
+    function addCard(b, frag, inFav) {
+      const card = document.createElement("article");
+      card.className = "card";
+      if (b.cover && $("#covers").checked) {
+        const im = document.createElement("img"); im.className = "cover"; im.src = b.cover; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+        im.addEventListener("error", () => im.remove()); card.append(im);
+      }
+      const h = document.createElement("h2"); h.textContent = b.title;
+      const au = document.createElement("div"); au.className = "authors";
+      const names = b.authors || [];
+      au.textContent = names.length ? names.slice(0, 4).join(", ") + (names.length > 4 ? " et al." : "") : "Autor no disponible";
+      const meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = [b.year, b.publisher, (b.sources || [b.source]).join(", "), b.isbn && "ISBN " + b.isbn].filter(Boolean).join(" · ");
+      const u = document.createElement("a"); u.className = "book-url"; u.href = b.url; u.target = "_blank"; u.rel = "noopener noreferrer"; u.textContent = b.url;
+      const tags = document.createElement("div"); tags.className = "tags";
+      const badge = (t, c, tip) => { const s = document.createElement("span"); s.className = "badge " + c; s.textContent = t; if (tip) s.title = tip; tags.append(s); };
+      if (b.exact) badge("Ficha exacta", "free");
+      if (b.isNew) badge("Nuevo", "paid");
+      badge(b.access, b.accessType);
+      badge(b.level, "neutral", "Nivel estimado por palabras del título y la materia");
+      badge({ es: "Español", en: "Inglés" }[b.lang] || "Otro idioma", "neutral");
+      const act = document.createElement("div"); act.className = "actions";
+      if (b.downloadUrl) act.append(link(b.downloadUrl, "Descargar PDF", true));
+      (b.links || [{ source: b.source, url: b.url, accessType: b.accessType }]).slice().sort((x, y) => rank[x.accessType] - rank[y.accessType])
+        .forEach((l, i) => act.append(link(l.url, `Ver en ${l.source}`, !b.downloadUrl && i === 0 && b.accessType === "free")));
+      if (b.purchaseUrl) act.append(link(b.purchaseUrl, "Comprar"));
+      if (b.editionUrl) act.append(link(b.editionUrl, "Ver ediciones"));
+      if (b.accessType !== "free" && store.get("libUrl", "")) act.append(link(viaLibrary(b.url, b.title), "Abrir con mi biblioteca"));
+      const box = document.createElement("div"); box.className = "free-box";
+      if (b.accessType !== "free") act.append(mk("Buscar versión gratuita", x => findFree(b, box, x)));
+      act.append(mk("Copiar cita", x => { copyText(citation(b, citeStyle.value)); x.textContent = "¡Copiada!"; setTimeout(() => x.textContent = "Copiar cita", 1500); }));
+      act.append(mk(favs.some(f => bkey(f) === bkey(b)) ? "★ Guardado" : "☆ Guardar", x => toggleFav(b, x, inFav)));
+      card.append(h, au, meta, u, tags, act, box);
+      if (inFav) {
+        const t = document.createElement("input"); t.placeholder = "Etiquetas (separadas por coma)"; t.value = (b.tags || []).join(", ");
+        const n = document.createElement("textarea"); n.placeholder = "Nota personal"; n.rows = 2; n.value = b.note || "";
+        const st = document.createElement("select"); st.setAttribute("aria-label", "Estado de lectura");
+        st.append(new Option("Estado: sin marcar", ""), ...Object.entries(STATUS).map(([k, v]) => new Option(v, k))); st.value = b.status || "";
+        const ls = document.createElement("input"); ls.placeholder = "Listas (ej.: tesis, curso de epidemiología)"; ls.setAttribute("list", "listsData"); ls.value = (b.lists || []).join(", ");
+        const split = v => v.split(",").map(x => x.trim()).filter(Boolean);
+        const sv = () => { b.status = st.value; b.lists = split(ls.value); b.tags = split(t.value); b.note = n.value.trim(); store.set("favBooks", favs); refreshLists(); };
+        [st, ls, t, n].forEach(el => el.addEventListener("change", sv));
+        card.append(st, ls, t, n);
+      }
+      frag.append(card);
+    }
+
+    // ---------- filtros y orden ----------
+    const F = { lang: $("#fLang"), src: $("#fSrc"), acc: $("#fAcc"), lvl: $("#fLvl"), y1: $("#fY1"), y2: $("#fY2"), sort: $("#fSort"), nw: $("#fNew") };
+    sources.forEach(s => F.src.add(new Option(s.name, s.name)));
+    Object.values(F).forEach(el => el.addEventListener("input", () => { if (allBooks.length) summary(); }));
+    const ex = b => (b.exact ? 1 : 0);
+    const sorters = {
+      access: (a, b) => ex(b) - ex(a) || rank[a.accessType] - rank[b.accessType] || (b.year || "").localeCompare(a.year || ""),
+      year: (a, b) => ex(b) - ex(a) || (b.year || "").localeCompare(a.year || ""),
+      title: (a, b) => a.title.localeCompare(b.title, "es")
+    };
+    let view = store.get("view", "cards"), lastList = [];
+    function buildTable(list) {
+      const wrap = document.createElement("div"); wrap.className = "tablewrap";
+      const t = document.createElement("table");
+      t.innerHTML = "<thead><tr><th>Título</th><th>Autores</th><th>Año</th><th>Fuentes</th><th>Acceso</th><th>Nivel</th><th>Idioma</th><th></th></tr></thead>";
+      const tb = document.createElement("tbody");
+      list.forEach(b => {
+        const tr = document.createElement("tr");
+        const cell = v => { const td = document.createElement("td"); td.textContent = v; tr.append(td); return td; };
+        const a = document.createElement("a"); a.href = b.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = b.title + (b.isNew ? " (nuevo)" : "");
+        cell("").append(a);
+        const au = b.authors || [];
+        cell(au.slice(0, 3).join(", ") + (au.length > 3 ? " et al." : ""));
+        cell(b.year || ""); cell((b.sources || [b.source]).join(", "));
+        cell(b.access).className = "acc " + b.accessType;
+        cell(b.level); cell({ es: "ES", en: "EN" }[b.lang] || "—");
+        const sb = mk(favs.some(f => bkey(f) === bkey(b)) ? "★" : "☆", x => toggleFav(b, x, false)); sb.dataset.short = 1;
+        cell("").append(sb, mk("Cita", x => { copyText(citation(b, citeStyle.value)); x.textContent = "✓"; setTimeout(() => x.textContent = "Cita", 1200); }));
+        tb.append(tr);
+      });
+      t.append(tb); wrap.append(t);
+      return wrap;
+    }
+    function renderAll() {
+      const list = allBooks.filter(b => (!F.lang.value || b.lang === F.lang.value) && (!F.src.value || b.sources.includes(F.src.value)) &&
+        (!F.acc.value || b.accessType === F.acc.value) && (!F.lvl.value || b.level === F.lvl.value) &&
+        (!F.y1.value || +b.year >= +F.y1.value) && (!F.y2.value || +b.year <= +F.y2.value) && (!F.nw.checked || b.isNew)).sort(sorters[F.sort.value]);
+      lastList = list;
+      const frag = document.createDocumentFragment(), part = list.slice(0, MAX_SHOWN);
+      if (view === "table") frag.append(buildTable(part)); else part.forEach(b => addCard(b, frag));
+      resultsBox.replaceChildren(frag);
+      if (!list.length && !tasks.some(t => t.next < t.total)) resultsBox.innerHTML = '<div class="notice empty">No hay libros para mostrar con estos filtros.</div>';
+      return list.length;
+    }
+
+    function setStatus(msg, isError) { statusBox.className = "notice" + (isError ? " error" : ""); statusBox.textContent = msg; }
+    function summary() {
+      const shown = renderAll();
+      const free = allBooks.filter(b => b.accessType === "free").length;
+      const per = sources.map(s => `${s.name}: ${allBooks.filter(b => b.sources.includes(s.name)).length}`).join(" · ");
+      const nw = activeSaved ? ` ${allBooks.filter(b => b.isNew).length} nuevos desde la última vez.` : "";
+      const err = errors.size ? ` Fuentes con error: ${[...errors].map(([n, m]) => `${n} (${m})`).join(", ")}.` : "";
+      const cap = shown > MAX_SHOWN ? ` Se muestran los primeros ${MAX_SHOWN}; usa los filtros para acotar.` : "";
+      setStatus(`${allBooks.length} libros únicos (${free} gratis o de acceso abierto), ${shown} visibles. ${per}.${cap}${nw}${err}`, errors.size > 0 && !allBooks.length);
+      moreButton.hidden = !tasks.some(t => t.next < t.total);
+    }
+
+    async function run(batch, label) {
+      const queue = batch.slice();
+      let done = 0;
+      const worker = async () => {
+        while (queue.length) {
+          const t = queue.shift();
+          try {
+            const r = await t.src.search(t.q, t.next);
+            addBooks(r.books);
+            t.total = r.total;
+            t.next = r.books.length && r.next > t.next ? r.next : r.total;
+          } catch (e) { t.total = t.next; errors.set(t.src.name, e.message); }
+          done++;
+          setStatus(`${label} ${done}/${batch.length} consultas…`);
+          if (done % 8 === 0) renderAll();
+        }
+      };
+      await Promise.all(Array.from({ length: 5 }, worker));
+    }
+
+    let activeSaved = null, lastSearch = null, history = store.get("history", []), savedSearches = store.get("savedSearches", []);
+    const label = x => x.topics.join(" + ") + (x.extra ? ` · ${x.extra}` : "");
+    function pushHistory(x) {
+      if (!$("#histOn").checked) return;
+      history = [{ topics: x.topics, extra: x.extra, t: Date.now() }, ...history.filter(h => label(h) !== label(x))].slice(0, 10);
+      store.set("history", history); renderSaved();
+    }
+    async function runSearch(topics, extra, saved) {
+      const queries = [...new Set(topics.flatMap(t => TOPICS[t].map(w => extra ? `${w} ${extra}` : w)))];
+      allBooks = []; seen = new Map(); errors = new Map(); activeSaved = saved || null;
+      tasks = queries.flatMap(q => sources.map(src => ({ src, q, next: 0, total: Infinity })));
+      resultsBox.replaceChildren(); moreButton.hidden = true; submitButton.disabled = true;
+      lastPortalQ = extra || TOPICS[topics[0]][0];
+      renderPortals(lastPortalQ);
+      lastSearch = { topics, extra };
+      if (!saved) pushHistory(lastSearch);
+      await run(tasks, "El agente está buscando:");
+      if (saved) { const known = new Set(saved.known || []); allBooks.forEach(b => { b.isNew = !known.has(norm(b.title)); }); }
+      summary();
+      if (saved) { saved.known = [...new Set([...(saved.known || []), ...allBooks.map(b => norm(b.title))])]; store.set("savedSearches", savedSearches); }
+      submitButton.disabled = false;
+    }
+    function rerun(x, onlyNew) {
+      document.querySelectorAll(".chip input").forEach(i => i.checked = x.topics.includes(i.value));
+      queryInput.value = x.extra || ""; F.nw.checked = onlyNew;
+      runSearch(x.topics, x.extra || "", x.known ? x : null);
+    }
+    function renderSaved() {
+      const box = $("#histBox"); box.replaceChildren();
+      const sec = (title, items, fill) => {
+        const h = document.createElement("h3"); h.textContent = title; h.style.margin = "10px 0 4px"; box.append(h);
+        if (!items.length) { const p = document.createElement("div"); p.className = "small"; p.textContent = "Vacío."; box.append(p); }
+        items.forEach(it => { const r = document.createElement("div"); r.className = "hist"; r.append(label(it)); fill(r, it); box.append(r); });
+      };
+      sec("Guardadas", savedSearches, (r, x) => r.append(mk("Repetir", () => rerun(x, false)), mk("Repetir y ver novedades", () => rerun(x, true)),
+        mk("Borrar", () => { savedSearches = savedSearches.filter(y => y !== x); store.set("savedSearches", savedSearches); renderSaved(); })));
+      sec("Recientes", history, (r, x) => r.append(mk("Repetir", () => rerun(x, false))));
+      if (history.length) box.append(mk("Borrar historial", () => { history = []; store.set("history", history); renderSaved(); }));
+    }
+    $("#saveSearch").addEventListener("click", () => {
+      if (!lastSearch) return setStatus("Haz primero una búsqueda para poder guardarla.", true);
+      savedSearches.push({ id: Date.now(), topics: lastSearch.topics, extra: lastSearch.extra, known: allBooks.map(b => norm(b.title)) });
+      store.set("savedSearches", savedSearches); renderSaved();
+      setStatus("Búsqueda guardada. Al repetirla con «ver novedades» solo verás libros que no aparecían antes.");
+    });
+    $("#histOn").checked = store.get("histOn", true);
+    $("#histOn").addEventListener("change", e => store.set("histOn", e.target.checked));
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!navigator.onLine) return offlineNote();
+      const topics = [...document.querySelectorAll(".chip input:checked")].map(i => i.value);
+      if (!topics.length) return setStatus("Selecciona al menos un tema.", true);
+      F.nw.checked = false;
+      runSearch(topics, queryInput.value.trim());
+    });
+
+    moreButton.addEventListener("click", async () => {
+      moreButton.disabled = true;
+      await run(tasks.filter(t => t.next < t.total), "Cargando más:");
+      summary();
+      moreButton.disabled = false;
+    });
+
+    // ---------- ISBN / DOI ----------
+    $("#lookup-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!navigator.onLine) return offlineNote();
+      const raw = $("#lookup").value.trim().replace(/^(isbn|doi)[:\s]*/i, "");
+      const doi = raw.match(/10\.\d{4,9}\/[^\s"<>]+/)?.[0], compact = raw.replace(/[\s-]/g, "");
+      const isbn = /^(\d{13}|\d{9}[\dXx])$/.test(compact) ? compact.toUpperCase() : "";
+      if (!doi && !isbn) return setStatus("Escribe un ISBN válido (10 o 13 dígitos) o un DOI que empiece con 10.", true);
+      allBooks = []; seen = new Map(); errors = new Map(); tasks = [];
+      resultsBox.replaceChildren(); moreButton.hidden = true; setStatus("Buscando ficha y ediciones…");
+      const ok = p => p.catch(x => { errors.set("Consulta", x.message); return null; });
+      let title = "";
+      if (isbn) {
+        const g = await ok(searchGoogle(`isbn:${isbn}`));
+        if (g) { g.books.forEach(b => b.exact = true); addBooks(g.books, true); title = g.books[0]?.title || ""; }
+        const o = await ok(getJson(`https://openlibrary.org/isbn/${isbn}.json`));
+        if (o) {
+          title = title || o.title || "";
+          const wk = o.works?.[0]?.key, au = allBooks[0]?.authors || [];
+          const ed = wk && await ok(getJson(`https://openlibrary.org${wk}/editions.json?limit=100`));
+          addBooks((ed?.entries || [o]).map(x => ({
+            title: x.title || title, authors: au, year: String(x.publish_date || "").match(/\d{4}/)?.[0] || "", publisher: arr(x.publishers)[0] || "",
+            categories: [], source: "Open Library", access: "Edición — consultar ficha", accessType: "neutral", url: "https://openlibrary.org" + x.key,
+            isbn: arr(x.isbn_13)[0] || arr(x.isbn_10)[0] || "", langRaw: arr(x.languages).map(l => String(l.key || "").split("/").pop()), exact: x.key === o.key
+          })), true);
+        }
+      } else {
+        const c = await ok(getJson("https://api.crossref.org/works/" + encodeURIComponent(doi)));
+        const m = c?.message;
+        if (m) {
+          title = arr(m.title)[0] || "";
+          addBooks([{ title, authors: arr(m.author).map(a => [a.given, a.family].filter(Boolean).join(" ")), year: String(m.issued?.["date-parts"]?.[0]?.[0] || ""),
+            publisher: txt(m.publisher), categories: [], source: "Crossref", access: "Ficha del editor; acceso no confirmado", accessType: "neutral",
+            url: txt(m.URL), doi: txt(m.DOI), isbn: arr(m.ISBN)[0] || "", exact: true }], true);
+        }
+      }
+      if (title) {
+        const rel = await Promise.all([ok(searchGoogle(`intitle:"${title}"`)), ok(searchOpenLibrary(`title:"${title}"`))]);
+        rel.forEach(r => r && addBooks(r.books, true));
+      }
+      summary();
+    });
+
+    ["#favFilter", "#favStatusSel", "#favListSel"].forEach(id => $(id).addEventListener("input", renderFavs));
+    $("#bkExport").addEventListener("click", () => download("respaldo-libros.json", JSON.stringify({ v: 1, favs, savedSearches, history }, null, 2), "application/json"));
+    $("#bkImport").addEventListener("change", async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        (d.favs || []).forEach(b => { if (b?.title && !favs.some(x => bkey(x) === bkey(b))) favs.push(fixFav(b)); });
+        (d.savedSearches || []).forEach(x => { if (!savedSearches.some(y => y.id === x.id)) savedSearches.push(x); });
+        store.set("favBooks", favs); store.set("savedSearches", savedSearches);
+        renderFavs(); renderSaved(); setStatus(`Respaldo importado: ${favs.length} favoritos y ${savedSearches.length} búsquedas guardadas.`);
+      } catch { setStatus("El archivo no es un respaldo válido.", true); }
+      e.target.value = "";
+    });
+    let theme = store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const applyTheme = () => { document.documentElement.dataset.theme = theme; $("#themeBtn").textContent = theme === "dark" ? "☀ Modo claro" : "🌙 Modo oscuro"; };
+    const applyView = () => { $("#viewBtn").textContent = view === "table" ? "▦ Ver tarjetas" : "☰ Ver tabla"; };
+    $("#themeBtn").addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; store.set("theme", theme); applyTheme(); });
+    $("#viewBtn").addEventListener("click", () => { view = view === "table" ? "cards" : "table"; store.set("view", view); applyView(); renderAll(); });
+    let deferred = null;
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("#installBtn").hidden = false; });
+    window.addEventListener("appinstalled", () => { $("#installBtn").hidden = true; });
+    $("#installBtn").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#installBtn").hidden = true; });
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+    function offlineNote() { $("#favs").hidden = false; setStatus("Sin conexión: puedes ver, editar y exportar tus favoritos. Las búsquedas necesitan internet.", true); }
+    window.addEventListener("offline", offlineNote);
+    window.addEventListener("online", () => setStatus("Conexión recuperada. Ya puedes buscar de nuevo."));
+    applyTheme(); applyView();
+    renderPortals(lastPortalQ);
+    renderFavs(); renderSaved();
+    if (!navigator.onLine) offlineNote();
+  </script>
+</body>
+</html>
